@@ -10,8 +10,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" />
+<script>
+(function(){
+  var t = null;
+  try{ t = localStorage.getItem('mns-theme'); }catch(e){}
+  if(t !== 'light' && t !== 'dark'){
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    t = (!mq || mq.matches) ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
   :root{
+    color-scheme:light;
     --bg:#f1f3f0;
     --bg-soft:#e9ede8;
     --surface:#fbfcfa;
@@ -33,8 +45,8 @@
     --black-btn-ink:#f5f7f4;
     --shadow:0 18px 44px rgba(20,40,28,.10);
   }
-  @media (prefers-color-scheme: dark){
-    :root{
+  :root[data-theme="dark"]{
+      color-scheme:dark;
       --bg:#101613;
       --bg-soft:#151c18;
       --surface:#1a221e;
@@ -55,7 +67,6 @@
       --black-btn:#eef3ee;
       --black-btn-ink:#14181a;
       --shadow:0 18px 44px rgba(0,0,0,.35);
-    }
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -118,7 +129,7 @@
   .btn:hover{opacity:.88}
   .btn:active{transform:translateY(1px)}
   .btn-green{background:var(--green);color:#fff}
-  @media (prefers-color-scheme: dark){.btn-green{color:#07130b}}
+  :root[data-theme="dark"] .btn-green{color:#07130b}
   .btn-ghost{background:transparent;color:var(--green);text-transform:uppercase}
   .btn-ghost:hover{opacity:1;text-decoration:underline}
   .btn[disabled]{opacity:.45;cursor:not-allowed}
@@ -133,6 +144,56 @@
   }
   .wallet-notice-inner b{color:var(--ink)}
   .wallet-notice[hidden]{display:none}
+  .theme-toggle{
+    display:flex;align-items:center;justify-content:center;flex:none;
+    width:44px;height:44px;cursor:pointer;color:var(--ink);
+    background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0;
+  }
+  .theme-toggle:hover{color:var(--green);border-color:var(--green)}
+  .theme-toggle .icon-sun{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+  :root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+
+  /* ---------- wallet picker ---------- */
+  .wallet-modal{
+    position:fixed;inset:0;z-index:100;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(6,18,12,.52);
+  }
+  .wallet-modal[hidden]{display:none}
+  .wallet-modal-card{
+    width:100%;max-width:430px;max-height:calc(100dvh - 40px);overflow:auto;
+    background:var(--surface);color:var(--ink);
+    border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:26px 24px 22px;
+  }
+  .wallet-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .wallet-modal-head h2{font-family:"Archivo",sans-serif;font-size:23px;font-weight:700;letter-spacing:-.01em}
+  .wallet-modal-sub{margin:6px 0 0;color:var(--ink-soft);font-size:15px}
+  .wallet-modal-close{
+    flex:none;width:38px;height:38px;border-radius:9px;cursor:pointer;
+    background:var(--bg);color:var(--ink);border:1px solid var(--line);
+    font-size:19px;line-height:1;padding:0;
+  }
+  .wallet-modal-close:hover{color:var(--green);border-color:var(--green)}
+  .wallet-list{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+  .wallet-option{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
+    background:var(--bg);color:var(--ink);border:1px solid var(--line);
+    border-radius:13px;padding:12px 16px;min-height:64px;
+    font-family:"Archivo",sans-serif;
+  }
+  .wallet-option:hover{border-color:var(--green)}
+  .wallet-option img{width:40px;height:40px;border-radius:10px;object-fit:contain;flex:none;background:var(--surface)}
+  .wallet-option .wallet-fallback-icon{
+    width:40px;height:40px;border-radius:10px;flex:none;
+    background:var(--green-pale);color:var(--green-deep);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:18px;
+  }
+  .wallet-option .wallet-name{display:block;font-size:17px;font-weight:600}
+  .wallet-option .wallet-rdns{display:block;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-soft);margin-top:1px;word-break:break-all}
+  .wallet-modal-note{margin:16px 0 0;font-size:14px;color:var(--ink-soft)}
 
   /* ---------- hero ---------- */
   .hero{position:relative;overflow:hidden;padding:86px 0 70px;text-align:center}
@@ -183,9 +244,9 @@
   .c9::after{right:0;bottom:0;background:#6b4a10}
   .c10{right:16%;bottom:5%;background:#0a2e3d;color:#e6f4fa;animation-delay:1s}
   .c10::after{right:0;top:0;background:#0b7cb8}
-  @media (prefers-color-scheme: dark){
-    .c1{color:#2b0a14}.c3,.c8{color:#f6dbe4}.c9{color:#f3e2bd}
-  }
+  :root[data-theme="dark"] .c1{color:#2b0a14}
+  :root[data-theme="dark"] .c3,:root[data-theme="dark"] .c8{color:#f6dbe4}
+  :root[data-theme="dark"] .c9{color:#f3e2bd}
 
   /* ---------- name search ---------- */
   .finder{max-width:680px;margin:44px auto 0;text-align:left}
@@ -250,7 +311,7 @@
   }
   .duration-btn:hover{border-color:var(--green)}
   .duration-btn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-  @media (prefers-color-scheme: dark){.duration-btn[aria-pressed="true"]{color:#07130b}}
+  :root[data-theme="dark"] .duration-btn[aria-pressed="true"]{color:#07130b}
   .price-line{margin-top:16px;font-size:16px;color:var(--ink-soft)}
   .price-line b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:600}
   .register-row{margin-top:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -278,7 +339,7 @@
     border-radius:18px;padding:52px 54px 60px;position:relative;overflow:hidden;
   }
   .panel-blue{background:var(--blue-pale);color:#0a3d57}
-  @media (prefers-color-scheme: dark){.panel-blue{color:#cfe9f5}}
+  :root[data-theme="dark"] .panel-blue{color:#cfe9f5}
   .panel-head{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
   .panel-head h2{font-family:"Archivo",sans-serif;font-weight:700;letter-spacing:-.02em;color:var(--blue)}
   .panel-head p{font-family:"Newsreader",Georgia,serif;font-size:23px;line-height:1.35;margin:6px 0 0;color:var(--blue)}
@@ -305,7 +366,7 @@
   .a1{background:var(--green-pale);color:var(--green-deep)}
   .a2{background:var(--pink);color:var(--maroon)}
   .a3{background:var(--surface);color:var(--blue);border:1.5px solid var(--line)}
-  @media (prefers-color-scheme: dark){.a2{color:#f6dbe4}}
+  :root[data-theme="dark"] .a2{color:#f6dbe4}
   .in-action p{color:var(--ink-soft);font-size:17px;margin:18px auto 0;max-width:300px}
   .big-line{
     font-family:"Newsreader",Georgia,serif;font-weight:500;
@@ -410,7 +471,8 @@
     .brand{font-size:21px}
     .brand .brand-sub{display:none}
     .nav-search{display:none}
-    .nav-actions{padding:6px}
+    .nav-actions{padding:6px;gap:8px}
+    .nav-x,.theme-toggle{width:40px;height:40px}
     .nav-actions .btn{padding:11px 18px;min-height:44px}
     .hero{padding:56px 0 54px}
     .chip{font-size:16px;padding:7px 13px 8px}
@@ -461,6 +523,10 @@
     <a class="nav-x" href="https://x.com/mnsdomain" target="_blank" rel="noopener" aria-label="MNS on X (@mnsdomain)" title="@mnsdomain on X">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.2l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2zm-1.1 18h1.7L7.1 3.9H5.3L17.8 20z"/></svg>
     </a>
+    <button class="theme-toggle" type="button" id="themeToggle" aria-label="Switch to light mode" title="Switch theme">
+      <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.8 8.8 0 1 0 10.6 10.6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
     <button class="btn" type="button" id="connectBtn">Connect Wallet</button>
   </div>
 </header>
@@ -469,6 +535,20 @@
   <div class="wallet-notice-inner">
     <span id="walletNoticeText"></span>
     <button class="mini-btn" type="button" id="walletNoticeClose">Dismiss</button>
+  </div>
+</div>
+
+<div class="wallet-modal" id="walletModal" hidden>
+  <div class="wallet-modal-card" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+    <div class="wallet-modal-head">
+      <div>
+        <h2 id="walletModalTitle">Choose a wallet</h2>
+        <p class="wallet-modal-sub">These browser wallets were detected. Pick one to connect to Elysium.</p>
+      </div>
+      <button class="wallet-modal-close" type="button" id="walletModalClose" aria-label="Close wallet picker">×</button>
+    </div>
+    <div class="wallet-list" id="walletList"></div>
+    <p class="wallet-modal-note">Don’t see your wallet? Make sure its browser extension is installed and unlocked, then try Connect again.</p>
   </div>
 </div>
 
@@ -782,6 +862,9 @@
   var form = document.getElementById('finderForm');
   var result = document.getElementById('finderResult');
   var connectBtn = document.getElementById('connectBtn');
+  var themeToggle = document.getElementById('themeToggle');
+  var walletModal = document.getElementById('walletModal');
+  var walletList = document.getElementById('walletList');
   var walletNotice = document.getElementById('walletNotice');
   var walletNoticeText = document.getElementById('walletNoticeText');
 
@@ -794,6 +877,20 @@
   var txPending = false;
   var txStatusHtml = '';
   var debounceTimer = null;
+
+  /* ---------- theme ---------- */
+  function syncThemeToggle(){
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  }
+  themeToggle.addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try{ localStorage.setItem('mns-theme', next); }catch(e){}
+    syncThemeToggle();
+  });
+  syncThemeToggle();
 
   /* ---------- helpers ---------- */
   function clean(raw){
@@ -876,8 +973,74 @@
     return '0x' + hex.slice(-40);
   }
 
-  /* ---------- wallet ---------- */
-  function hasWallet(){ return typeof window.ethereum !== 'undefined' && !!window.ethereum; }
+  /* ---------- wallet (EIP-6963 multi-wallet) ---------- */
+  var discoveredWallets = []; /* [{info:{name,icon,rdns}, provider}] */
+  var activeProvider = null;
+  var activeWalletName = '';
+  var boundProviders = [];
+
+  function providerDisplayName(provider){
+    if(!provider) return 'Browser wallet';
+    if(provider.isRabby) return 'Rabby';
+    if(provider.isOkxWallet || provider.isOKExWallet) return 'OKX Wallet';
+    if(provider.isCoinbaseWallet) return 'Coinbase Wallet';
+    if(provider.isBraveWallet) return 'Brave Wallet';
+    if(provider.isTrust || provider.isTrustWallet) return 'Trust Wallet';
+    if(provider.isPhantom) return 'Phantom';
+    if(provider.isMetaMask) return 'MetaMask';
+    return 'Browser wallet';
+  }
+  function addDiscoveredWallet(info, provider){
+    if(!provider || typeof provider.request !== 'function') return;
+    for(var i = 0; i < discoveredWallets.length; i++){
+      if(discoveredWallets[i].provider === provider) return;
+      if(info && info.rdns && discoveredWallets[i].info.rdns === info.rdns) return;
+    }
+    discoveredWallets.push({
+      info: {
+        name: (info && info.name) ? String(info.name) : providerDisplayName(provider),
+        icon: (info && info.icon) ? String(info.icon) : '',
+        rdns: (info && info.rdns) ? String(info.rdns) : ''
+      },
+      provider: provider
+    });
+    if(current && current.state === 'available') renderResult();
+  }
+  window.addEventListener('eip6963:announceProvider', function(event){
+    if(event && event.detail) addDiscoveredWallet(event.detail.info, event.detail.provider);
+  });
+  function requestProviders(){
+    try{ window.dispatchEvent(new Event('eip6963:requestProvider')); }catch(e){}
+  }
+  function collectWallets(){
+    var list = discoveredWallets.slice();
+    function inList(provider){
+      for(var i = 0; i < list.length; i++) if(list[i].provider === provider) return true;
+      return false;
+    }
+    if(list.length === 0 && window.ethereum){
+      var providers = window.ethereum.providers;
+      if(providers && providers.length > 1){
+        for(var i = 0; i < providers.length; i++){
+          if(providers[i] && typeof providers[i].request === 'function' && !inList(providers[i])){
+            list.push({info:{name:providerDisplayName(providers[i]), icon:'', rdns:''}, provider:providers[i]});
+          }
+        }
+      } else if(typeof window.ethereum.request === 'function'){
+        list.push({info:{name:providerDisplayName(window.ethereum), icon:'', rdns:''}, provider:window.ethereum});
+      }
+    }
+    /* OKX also injects window.okxwallet even when it does not announce itself */
+    if(window.okxwallet && typeof window.okxwallet.request === 'function' && !inList(window.okxwallet)){
+      var okxListed = false;
+      for(var j = 0; j < list.length; j++){
+        if(/okx/i.test(list[j].info.name + ' ' + list[j].info.rdns)) okxListed = true;
+      }
+      if(!okxListed) list.push({info:{name:'OKX Wallet', icon:'', rdns:''}, provider:window.okxwallet});
+    }
+    return list;
+  }
+  function hasWallet(){ return collectWallets().length > 0; }
   function showNotice(html){
     walletNoticeText.innerHTML = html;
     walletNotice.hidden = false;
@@ -892,17 +1055,34 @@
       connectBtn.title = shortAddr(account) + ' — wrong network';
     } else if(account){
       connectBtn.textContent = shortAddr(account);
-      connectBtn.title = account;
+      connectBtn.title = account + (activeWalletName ? ' · ' + activeWalletName : '');
     } else {
       connectBtn.textContent = 'Connect Wallet';
       connectBtn.title = '';
     }
   }
+  function bindProviderEvents(provider){
+    if(!provider || !provider.on) return;
+    for(var i = 0; i < boundProviders.length; i++) if(boundProviders[i] === provider) return;
+    boundProviders.push(provider);
+    provider.on('accountsChanged', function(accounts){
+      if(provider !== activeProvider) return;
+      account = accounts && accounts[0] ? accounts[0] : null;
+      renderConnectBtn();
+      if(current && current.state === 'available') renderResult();
+    });
+    provider.on('chainChanged', function(chainHex){
+      if(provider !== activeProvider) return;
+      walletChainId = chainHex ? parseInt(chainHex, 16) : null;
+      renderConnectBtn();
+      if(current && current.state === 'available') renderResult();
+    });
+  }
   function refreshWalletState(){
-    if(!hasWallet()){ renderConnectBtn(); return Promise.resolve(); }
+    if(!activeProvider){ renderConnectBtn(); return Promise.resolve(); }
     return Promise.all([
-      window.ethereum.request({method:'eth_accounts'}).catch(function(){ return []; }),
-      window.ethereum.request({method:'eth_chainId'}).catch(function(){ return null; })
+      activeProvider.request({method:'eth_accounts'}).catch(function(){ return []; }),
+      activeProvider.request({method:'eth_chainId'}).catch(function(){ return null; })
     ]).then(function(res){
       account = (res[0] && res[0][0]) ? res[0][0] : null;
       walletChainId = res[1] ? parseInt(res[1], 16) : null;
@@ -911,12 +1091,12 @@
     });
   }
   function switchToElysium(){
-    return window.ethereum.request({
+    return activeProvider.request({
       method: 'wallet_switchEthereumChain',
       params: [{chainId: CHAIN_ID_HEX}]
     }).catch(function(err){
       if(err && err.code === 4902){
-        return window.ethereum.request({
+        return activeProvider.request({
           method: 'wallet_addEthereumChain',
           params: [{
             chainId: CHAIN_ID_HEX,
@@ -929,54 +1109,115 @@
       throw err;
     });
   }
-  function connectWallet(){
-    if(!hasWallet()){
-      showNotice('<b>No wallet found.</b> Install MetaMask (or another EVM wallet extension), create or import an account, then come back and connect to register your .montra name.');
-      return Promise.resolve();
-    }
-    if(account && walletChainId !== CHAIN_ID){
-      return switchToElysium()
-        .then(refreshWalletState)
-        .catch(function(err){
-          showNotice('<b>Couldn\'t switch network.</b> ' + esc(err && err.message ? err.message : 'Please switch to Elysium mainnet (chain 99901) in your wallet.'));
-        });
-    }
-    if(account){ refreshWalletState(); return Promise.resolve(); }
-    return window.ethereum.request({method:'eth_requestAccounts'})
+  function closeWalletModal(){ walletModal.hidden = true; }
+  function openWalletModal(list){
+    walletList.innerHTML = '';
+    list.forEach(function(wallet){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wallet-option';
+      if(/^data:image\//.test(wallet.info.icon)){
+        var img = document.createElement('img');
+        img.src = wallet.info.icon;
+        img.alt = '';
+        btn.appendChild(img);
+      } else {
+        var fallback = document.createElement('span');
+        fallback.className = 'wallet-fallback-icon';
+        fallback.textContent = wallet.info.name.charAt(0).toUpperCase() || 'W';
+        btn.appendChild(fallback);
+      }
+      var text = document.createElement('span');
+      var nameEl = document.createElement('span');
+      nameEl.className = 'wallet-name';
+      nameEl.textContent = wallet.info.name;
+      text.appendChild(nameEl);
+      if(wallet.info.rdns){
+        var rdnsEl = document.createElement('span');
+        rdnsEl.className = 'wallet-rdns';
+        rdnsEl.textContent = wallet.info.rdns;
+        text.appendChild(rdnsEl);
+      }
+      btn.appendChild(text);
+      btn.addEventListener('click', function(){
+        closeWalletModal();
+        connectWithProvider(wallet);
+      });
+      walletList.appendChild(btn);
+    });
+    walletModal.hidden = false;
+    var first = walletList.querySelector('.wallet-option');
+    if(first) first.focus();
+  }
+  document.getElementById('walletModalClose').addEventListener('click', closeWalletModal);
+  walletModal.addEventListener('click', function(e){
+    if(e.target === walletModal) closeWalletModal();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !walletModal.hidden) closeWalletModal();
+  });
+  function connectWithProvider(wallet){
+    activeProvider = wallet.provider;
+    activeWalletName = wallet.info.name;
+    bindProviderEvents(activeProvider);
+    return activeProvider.request({method:'eth_requestAccounts'})
       .then(function(accounts){
         account = accounts && accounts[0] ? accounts[0] : null;
-        return window.ethereum.request({method:'eth_chainId'});
+        return activeProvider.request({method:'eth_chainId'});
       })
       .then(function(chainHex){
         walletChainId = chainHex ? parseInt(chainHex, 16) : null;
         renderConnectBtn();
         if(current && current.state === 'available') renderResult();
         if(account && walletChainId !== CHAIN_ID){
-          showNotice('<b>Wrong network.</b> You\'re connected as <span class="mono">' + esc(shortAddr(account)) + '</span>, but MNS lives on Elysium mainnet (chain 99901). Use the “Switch to Elysium” button to change networks.');
+          showNotice('<b>Wrong network.</b> You are connected with ' + esc(activeWalletName) + ' as <span class="mono">' + esc(shortAddr(account)) + '</span>, but MNS lives on Elysium mainnet (chain 99901). Use the “Switch to Elysium” button to change networks.');
         }
       })
       .catch(function(err){
         if(err && err.code === 4001){
-          showNotice('<b>Connection rejected.</b> Approve the connection in your wallet to register a name.');
+          showNotice('<b>Connection rejected.</b> Approve the connection in ' + esc(activeWalletName) + ' to register a name.');
         } else {
-          showNotice('<b>Couldn\'t connect.</b> ' + esc(err && err.message ? err.message : 'Please try again.'));
+          showNotice('<b>Could not connect.</b> ' + esc(err && err.message ? err.message : 'Please try again.'));
         }
       });
   }
-  connectBtn.addEventListener('click', connectWallet);
-  if(hasWallet() && window.ethereum.on){
-    window.ethereum.on('accountsChanged', function(accounts){
-      account = accounts && accounts[0] ? accounts[0] : null;
-      renderConnectBtn();
-      if(current && current.state === 'available') renderResult();
-    });
-    window.ethereum.on('chainChanged', function(chainHex){
-      walletChainId = chainHex ? parseInt(chainHex, 16) : null;
-      renderConnectBtn();
-      if(current && current.state === 'available') renderResult();
+  function connectWallet(){
+    if(account && activeProvider && walletChainId !== CHAIN_ID){
+      return switchToElysium()
+        .then(refreshWalletState)
+        .catch(function(err){
+          showNotice('<b>Could not switch network.</b> ' + esc(err && err.message ? err.message : 'Please switch to Elysium mainnet (chain 99901) in your wallet.'));
+        });
+    }
+    if(account){ refreshWalletState(); return Promise.resolve(); }
+    requestProviders();
+    /* Give extensions a moment to announce themselves via EIP-6963 */
+    return new Promise(function(resolve){ setTimeout(resolve, 300); }).then(function(){
+      var list = collectWallets();
+      if(list.length === 0){
+        showNotice('<b>No wallet found.</b> Install a browser wallet — MetaMask, OKX, Rabby, Coinbase Wallet, Brave, or another EVM wallet extension — create or import an account, then come back and connect to register your .montra name.');
+        return null;
+      }
+      if(list.length === 1) return connectWithProvider(list[0]);
+      openWalletModal(list);
+      return null;
     });
   }
-  refreshWalletState();
+  connectBtn.addEventListener('click', connectWallet);
+  requestProviders();
+  /* If exactly one wallet is present, adopt it silently (no prompt) so an
+     already-connected account shows up like before. */
+  setTimeout(function(){
+    if(activeProvider) return;
+    var list = collectWallets();
+    if(list.length === 1){
+      activeProvider = list[0].provider;
+      activeWalletName = list[0].info.name;
+      bindProviderEvents(activeProvider);
+      refreshWalletState();
+    }
+  }, 400);
+
 
   /* ---------- live search ---------- */
   function checkName(name){
@@ -1052,7 +1293,7 @@
     });
   }
   function registerHint(){
-    if(!hasWallet()) return 'Install MetaMask (or another EVM wallet) to register.';
+    if(!hasWallet()) return 'Install a browser wallet — MetaMask, OKX, Rabby, Coinbase Wallet, Brave, or another EVM wallet — to register.';
     if(!account) return 'Connect your wallet to register.';
     if(walletChainId !== CHAIN_ID) return 'Switch to Elysium mainnet (chain 99901) to register.';
     return '';
@@ -1229,7 +1470,7 @@
         }
         var valueWei = BigInt(vals[1]);
         if(valueWei === 0n) throw new Error('The Registrar returned a zero price. Please try again.');
-        return window.ethereum.request({
+        return activeProvider.request({
           method: 'eth_sendTransaction',
           params: [{
             from: account,
