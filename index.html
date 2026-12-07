@@ -495,6 +495,41 @@
   .profile-tx-status{margin-top:22px;font-size:15px;color:var(--ink-soft)}
   .profile-tx-status .ok{color:var(--green);font-weight:600}
   .profile-tx-status .bad{color:#c0392b;font-weight:600}
+  .owned-names{margin-top:28px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .owned-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .owned-head h3{font-size:19px;margin:0;letter-spacing:-.01em}
+  .owned-wallet{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink-soft);word-break:break-all}
+  .owned-state{color:var(--ink-soft);font-size:15.5px;margin:10px 0 0}
+  .owned-state .bad{color:#c0392b;font-weight:600}
+  .owned-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .owned-name-btn{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
+    background:var(--surface);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:13px;padding:14px 16px;min-height:68px;font-family:"Archivo",sans-serif;
+  }
+  .owned-name-btn:hover{border-color:var(--green)}
+  .owned-name-btn[aria-current="true"]{border-color:var(--green);background:var(--green-pale)}
+  .owned-avatar{
+    flex:none;width:44px;height:44px;border-radius:11px;background:var(--green);color:#eafff0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:19px;
+  }
+  .owned-name-main{flex:1;min-width:0}
+  .owned-name{display:block;font-family:"IBM Plex Mono",monospace;font-size:17px;font-weight:600;word-break:break-all}
+  .owned-name .tld{color:var(--green)}
+  .owned-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:13.5px;color:var(--ink-soft)}
+  .owned-primary{
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--green-deep);background:var(--green-pale);border-radius:6px;padding:3px 8px;
+  }
+  .owned-name-btn[aria-current="true"] .owned-primary{background:var(--surface)}
+  .owned-expired{color:#c0392b;font-weight:600}
+  .owned-chevron{flex:none;color:var(--ink-soft);font-family:"IBM Plex Mono",monospace;font-size:18px}
+  .profile-manual-label{
+    margin:28px 0 0;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .profile-manual-label + .profile-search{margin-top:12px}
   @media (max-width:1020px){
     .profile-tool-head,.profile-cols{grid-template-columns:1fr;gap:24px}
   }
@@ -506,6 +541,8 @@
     .profile-record{flex-direction:column;gap:3px}
     .profile-record .v{text-align:left}
     .edit-row .btn{flex:1 1 100%}
+    .owned-names{padding:18px 16px}
+    .owned-list{grid-template-columns:1fr}
   }
 
   /* faq */
@@ -789,8 +826,10 @@
       <div class="profile-tool" id="profileTool">
         <div class="profile-tool-head">
           <h2>Your .montra <span class="accent">profile</span></h2>
-          <p>Enter a registered name to see its owner, expiry, address record, profile records, and primary-name status. If your connected wallet owns the name, you can edit its records here.</p>
+          <p>Connect your wallet and the .montra names it owns appear here automatically — no need to type your name. Pick one to see and edit its owner, expiry, address record, profile records, and primary-name status.</p>
         </div>
+        <div class="owned-names" id="ownedNames" aria-live="polite"></div>
+        <p class="profile-manual-label">Or enter a name manually</p>
         <form class="profile-search" id="profileForm" autocomplete="off">
           <label class="mono" for="profileNameInput" style="position:absolute;left:-9999px">Your .montra name</label>
           <input id="profileNameInput" type="text" placeholder="yourname" maxlength="63" spellcheck="false" autocapitalize="none" />
@@ -798,7 +837,7 @@
           <button class="btn btn-green" type="submit">View profile</button>
         </form>
         <div class="profile-result" id="profileResult" aria-live="polite">
-          <p class="profile-state">Enter your registered name above to view its profile. Connect the wallet that owns it to edit the address record, text records, and primary name.</p>
+          <p class="profile-state">Connect your wallet and your names will be listed above automatically. You can also enter any registered name manually to view its profile.</p>
         </div>
       </div>
     </div>
@@ -950,6 +989,8 @@
   var RESOLVER = '0x10b51653d56d822d98689bCb08f722aA2c92cB61';
   var REGISTRAR = '0x4B3FE86Eb05a20DB93760bc7041ccadF001F49Bb'; /* Registrar v2, tiered pricing */
   var REVERSE_REGISTRAR = '0xf424869571fC6f5C43248DD26df65ECb13A4518A';
+  var REGISTRAR_DEPLOY_BLOCK = 19460702; /* Registrar v2 deployment block */
+  var TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'; /* Transfer(address,address,uint256) */
   var YEAR_SECONDS = 365 * 24 * 60 * 60;
   /* Function selectors, from src/*.sol signatures */
   var SEL = {
@@ -963,6 +1004,8 @@
     text: '0x59d1d43c',        /* Resolver.text(bytes32,string) */
     setAddr: '0xd5fa2b00',     /* Resolver.setAddr(bytes32,address) */
     setText: '0x10f13a8c',     /* Resolver.setText(bytes32,string,string) */
+    labelOf: '0xa5c122fe',     /* Registrar.labelOf(bytes32) */
+    tokenOwner: '0x6352211e',  /* Registrar.ownerOf(uint256) */
     primaryName: '0xeba951aa', /* ReverseRegistrar.primaryName(address) */
     setName: '0xc47f0027',     /* ReverseRegistrar.setName(string) */
     clearName: '0xe625175a'    /* ReverseRegistrar.clearName() */
@@ -981,6 +1024,7 @@
   var profileForm = document.getElementById('profileForm');
   var profileNameInput = document.getElementById('profileNameInput');
   var profileResult = document.getElementById('profileResult');
+  var ownedNamesEl = document.getElementById('ownedNames');
 
   var account = null;
   var walletChainId = null;
@@ -1005,6 +1049,10 @@
   var profileAddrInput = '';
   var profileTextKey = 'avatar';
   var profileTextValue = '';
+  var owned = {state: 'idle', account: null, names: [], primary: '', error: ''};
+  var ownedSeq = 0;
+  var ownedFor = null; /* account the current scan/result belongs to */
+  var ownedRenderKey = ''; /* avoids rebuilding the list (and losing focus) on re-render */
 
   /* ---------- theme ---------- */
   function syncThemeToggle(){
@@ -1210,6 +1258,7 @@
       account = accounts && accounts[0] ? accounts[0] : null;
       renderConnectBtn();
       if(current && current.state === 'available') renderResult();
+      scanOwnedNames(false);
       renderProfile();
     });
     provider.on('chainChanged', function(chainHex){
@@ -1230,6 +1279,7 @@
       walletChainId = res[1] ? parseInt(res[1], 16) : null;
       renderConnectBtn();
       if(current && current.state === 'available') renderResult();
+      scanOwnedNames(false);
       renderProfile();
     });
   }
@@ -1312,6 +1362,7 @@
         walletChainId = chainHex ? parseInt(chainHex, 16) : null;
         renderConnectBtn();
         if(current && current.state === 'available') renderResult();
+        scanOwnedNames(false);
         renderProfile();
         if(account && walletChainId !== CHAIN_ID){
           showNotice('<b>Wrong network.</b> You are connected with ' + esc(activeWalletName) + ' as <span class="mono">' + esc(shortAddr(account)) + '</span>, but MNS lives on Elysium mainnet (chain 99901). Use the “Switch to Elysium” button to change networks.');
@@ -1639,8 +1690,10 @@
             setTxStatus('Still pending. Keep this transaction hash to check on it later:<div class="tx-hash">' + esc(hash) + '</div>');
           } else if(receipt.status === '0x1'){
             showNotice('<b>Registered!</b> <span class="mono">' + esc(name) + '.montra</span> is yours for ' + years + (years === 1 ? ' year' : ' years') + '. Transaction: <span class="mono" style="word-break:break-all">' + esc(hash) + '</span>');
-            /* Refresh the card: the name now shows as registered */
+            /* Refresh the card: the name now shows as registered, and the
+               profile list picks the new name up automatically */
             checkName(name);
+            scanOwnedNames(true, name);
           } else {
             setTxStatus('<span class="bad">Transaction failed onchain.</span> The name was not registered and the name price was not taken (gas may still have been spent).<div class="tx-hash">' + esc(hash) + '</div>');
           }
@@ -1657,6 +1710,222 @@
           showNotice('<b>Registration failed.</b> ' + esc(err && err.message ? err.message : 'Please try again.'));
         }
       });
+  }
+
+  /* ---------- names owned by the connected wallet (automatic profile) ---------- */
+  function renderOwned(){
+    if(!ownedNamesEl) return;
+    if(account && owned.state === 'loaded' && owned.names.length){
+      var key = account.toLowerCase() + '|' + owned.primary + '|' +
+        owned.names.map(function(item){ return item.name + ':' + item.expiry; }).join(',');
+      if(key === ownedRenderKey){
+        var existing = ownedNamesEl.querySelectorAll('[data-owned-name]');
+        for(var e = 0; e < existing.length; e++){
+          var existingName = existing[e].getAttribute('data-owned-name');
+          existing[e].setAttribute('aria-current',
+            (profile && profile.name === existingName &&
+              (profile.state === 'loaded' || profile.state === 'checking')) ? 'true' : 'false');
+        }
+        return;
+      }
+      ownedRenderKey = key;
+    } else {
+      ownedRenderKey = '';
+    }
+    if(!account){
+      ownedNamesEl.innerHTML =
+        '<div class="owned-head"><h3>Your names</h3></div>' +
+        '<p class="owned-state">Connect your wallet and your .montra names will appear here automatically — no need to type a name.</p>' +
+        '<div class="edit-row"><button class="btn btn-green btn-small" type="button" id="ownedConnect">Connect wallet</button></div>';
+      var connectBtnEl = document.getElementById('ownedConnect');
+      if(connectBtnEl) connectBtnEl.addEventListener('click', connectWallet);
+      return;
+    }
+    var head = '<div class="owned-head"><h3>Your names' +
+      (owned.state === 'loaded' ? ' (' + owned.names.length + ')' : '') + '</h3>' +
+      '<span class="owned-wallet">' + esc(account) + '</span></div>';
+    if(owned.state === 'loading' || owned.state === 'idle'){
+      ownedNamesEl.innerHTML = head +
+        '<p class="owned-state">Finding .montra names owned by this wallet on Elysium mainnet…</p>';
+      return;
+    }
+    if(owned.state === 'error'){
+      ownedNamesEl.innerHTML = head +
+        '<p class="owned-state"><span class="bad">Couldn\'t load your names.</span> ' + esc(owned.error) + '</p>' +
+        '<div class="edit-row"><button class="mini-btn" type="button" id="ownedRetry">Retry</button></div>';
+      var retryBtnEl = document.getElementById('ownedRetry');
+      if(retryBtnEl) retryBtnEl.addEventListener('click', function(){ scanOwnedNames(true); });
+      return;
+    }
+    if(!owned.names.length){
+      ownedNamesEl.innerHTML = head +
+        '<p class="owned-state">No .montra names found for this wallet yet. Search above to register one, or enter a name manually below.</p>';
+      return;
+    }
+    var nowSeconds = Math.floor(Date.now() / 1000);
+    var items = '';
+    owned.names.forEach(function(item){
+      var isCurrent = !!(profile && profile.name === item.name &&
+        (profile.state === 'loaded' || profile.state === 'checking'));
+      var meta = '';
+      if(item.name === owned.primary) meta += '<span class="owned-primary">Primary name</span>';
+      if(item.expiry > 0){
+        var expiryDate = new Date(item.expiry * 1000)
+          .toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+        meta += item.expiry > nowSeconds
+          ? '<span>Expires ' + esc(expiryDate) + '</span>'
+          : '<span class="owned-expired">Expired ' + esc(expiryDate) + '</span>';
+      }
+      items += '<button class="owned-name-btn" type="button" data-owned-name="' + esc(item.name) + '"' +
+        ' aria-current="' + (isCurrent ? 'true' : 'false') + '">' +
+        '<span class="owned-avatar">' + esc(item.name.charAt(0).toUpperCase() || '?') + '</span>' +
+        '<span class="owned-name-main">' +
+          '<span class="owned-name">' + esc(item.name) + '<span class="tld">.montra</span></span>' +
+          (meta ? '<span class="owned-meta">' + meta + '</span>' : '') +
+        '</span>' +
+        '<span class="owned-chevron" aria-hidden="true">›</span>' +
+      '</button>';
+    });
+    ownedNamesEl.innerHTML = head + '<div class="owned-list">' + items + '</div>';
+    var btns = ownedNamesEl.querySelectorAll('[data-owned-name]');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].addEventListener('click', function(){
+        var picked = this.getAttribute('data-owned-name');
+        profileNameInput.value = picked;
+        loadProfile(picked);
+      });
+    }
+  }
+  function fetchTransferLogs(accountKey, fromBlock, toBlock){
+    var topicTo = '0x' + accountKey.slice(2).padStart(64, '0');
+    return rpc('eth_getLogs', [{
+      address: REGISTRAR,
+      topics: [TRANSFER_TOPIC, null, topicTo],
+      fromBlock: '0x' + fromBlock.toString(16),
+      toBlock: '0x' + toBlock.toString(16)
+    }]).catch(function(err){
+      /* Some RPCs cap the block range or result size: split and retry */
+      if(toBlock - fromBlock < 1000) throw err;
+      var mid = Math.floor((fromBlock + toBlock) / 2);
+      return fetchTransferLogs(accountKey, fromBlock, mid).then(function(left){
+        return fetchTransferLogs(accountKey, mid + 1, toBlock).then(function(right){
+          return left.concat(right);
+        });
+      });
+    });
+  }
+  function scanOwnedNames(force, preferredName){
+    if(!account){
+      ownedSeq++;
+      ownedFor = null;
+      owned = {state: 'idle', account: null, names: [], primary: '', error: ''};
+      renderOwned();
+      return;
+    }
+    var accountKey = account.toLowerCase();
+    if(!force && ownedFor === accountKey &&
+        (owned.state === 'loading' || owned.state === 'loaded')){
+      renderOwned();
+      return;
+    }
+    ownedFor = accountKey;
+    var seq = ++ownedSeq;
+    owned = {state: 'loading', account: accountKey, names: [], primary: '', error: ''};
+    renderOwned();
+
+    var primaryPromise = ethCall(REVERSE_REGISTRAR,
+      SEL.primaryName + pad64(accountKey.slice(2)))
+      .then(function(res){ return clean(decodeString(res)); })
+      .catch(function(){ return ''; });
+    var logsPromise = rpc('eth_blockNumber', []).then(function(latestHex){
+      var latest = Number(BigInt(latestHex));
+      if(latest < REGISTRAR_DEPLOY_BLOCK) return [];
+      return fetchTransferLogs(accountKey, REGISTRAR_DEPLOY_BLOCK, latest);
+    });
+
+    Promise.all([primaryPromise, logsPromise]).then(function(vals){
+      if(seq !== ownedSeq) return null;
+      var primary = vals[0];
+      var seen = {};
+      var nodes = [];
+      (vals[1] || []).forEach(function(log){
+        /* ERC-721 Transfer topics: [sig, from, to, tokenId]; tokenId = node */
+        if(!log.topics || log.topics.length < 4) return;
+        var node = String(log.topics[3]).slice(2).toLowerCase();
+        if(node.length !== 64 || seen[node]) return;
+        seen[node] = true;
+        nodes.push(node);
+      });
+      return Promise.all(nodes.map(function(node){
+        return Promise.all([
+          ethCall(REGISTRAR, SEL.labelOf + node).catch(function(){ return null; }),
+          ethCall(REGISTRAR, SEL.tokenOwner + node).catch(function(){ return null; }),
+          ethCall(REGISTRAR, SEL.expiryOf + node).catch(function(){ return null; })
+        ]).then(function(res){
+          return {
+            node: node,
+            name: res[0] ? clean(decodeString(res[0])) : '',
+            tokenOwner: res[1] ? decodeAddress(res[1]).toLowerCase() : '',
+            expiry: res[2] ? Number(BigInt(res[2])) : 0
+          };
+        });
+      })).then(function(found){
+        if(seq !== ownedSeq) return null;
+        var names = found.filter(function(item){
+          return item.name && !validate(item.name) && item.tokenOwner === accountKey;
+        });
+        /* The primary name counts too, even if its token predates the scan */
+        var primaryListed = names.some(function(item){ return item.name === primary; });
+        if(!primary || validate(primary) || primaryListed){
+          return {primary: primary, names: names};
+        }
+        return ethCall(REGISTRAR, SEL.nodeOf + encStringArg(primary)).then(function(nodeRes){
+          var node = nodeRes.slice(2).toLowerCase();
+          return Promise.all([
+            ethCall(REGISTRY, SEL.owner + node).catch(function(){ return null; }),
+            ethCall(REGISTRAR, SEL.expiryOf + node).catch(function(){ return null; })
+          ]).then(function(res){
+            var registryOwner = res[0] ? decodeAddress(res[0]).toLowerCase() : '';
+            if(registryOwner === accountKey){
+              names.push({
+                node: node, name: primary, tokenOwner: accountKey,
+                expiry: res[1] ? Number(BigInt(res[1])) : 0
+              });
+            }
+            return {primary: primary, names: names};
+          });
+        }).catch(function(){ return {primary: primary, names: names}; });
+      });
+    }).then(function(result){
+      if(!result || seq !== ownedSeq) return;
+      result.names.sort(function(a, b){
+        if(a.name === result.primary) return -1;
+        if(b.name === result.primary) return 1;
+        return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+      });
+      owned = {
+        state: 'loaded', account: accountKey,
+        names: result.names, primary: result.primary, error: ''
+      };
+      renderOwned();
+      /* Load a profile right away so connecting is all the user has to do */
+      var pick = null;
+      result.names.forEach(function(item){
+        if(preferredName && item.name === preferredName) pick = item;
+      });
+      if(!pick) pick = result.names[0] || null;
+      if(pick){
+        profileNameInput.value = pick.name;
+        loadProfile(pick.name);
+      }
+    }).catch(function(err){
+      if(seq !== ownedSeq) return;
+      owned = {
+        state: 'error', account: accountKey, names: [], primary: '',
+        error: err && err.message ? err.message : 'Network error'
+      };
+      renderOwned();
+    });
   }
 
   /* ---------- profile ---------- */
@@ -1743,6 +2012,7 @@
       '<span class="v' + (set ? '' : ' not-set') + '">' + (set ? esc(value) : 'Not set') + '</span></div>';
   }
   function renderProfile(){
+    renderOwned();
     if(!profile) return;
     var name = profile.name;
     var status = profileTxStatusHtml
@@ -1938,6 +2208,8 @@
           setProfileTxStatus('Still pending. Keep this transaction hash to check on it later:<div class="tx-hash">' + esc(hash) + '</div>');
         } else if(receipt.status === '0x1'){
           profileTxStatusHtml = '<span class="ok">' + esc(label) + ' updated.</span><div class="tx-hash">' + esc(hash) + '</div>';
+          if(kind === 'setName') owned.primary = name;
+          if(kind === 'clearName') owned.primary = '';
           loadProfile(name, true);
         } else {
           setProfileTxStatus('<span class="bad">Transaction failed onchain.</span> Nothing was changed (gas may still have been spent).<div class="tx-hash">' + esc(hash) + '</div>');
@@ -1958,6 +2230,7 @@
     profileNameInput.value = clean(profileNameInput.value);
     loadProfile(profileNameInput.value);
   });
+  renderOwned();
 
   /* ---------- wire up search ---------- */
   input.addEventListener('input', function(){
