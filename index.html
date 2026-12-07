@@ -421,6 +421,93 @@
   .feature-list b{display:block;font-size:17.5px}
   .feature-list span{color:var(--ink-soft);font-size:15.5px}
 
+  /* profile manager */
+  .profile-tool{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    padding:38px 40px 42px;box-shadow:var(--shadow);margin-bottom:64px;
+  }
+  .profile-tool-head{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:end}
+  .profile-tool-head p{color:var(--ink-soft);font-size:17px;margin:0}
+  .profile-search{
+    display:flex;align-items:center;gap:6px;margin-top:28px;
+    background:var(--bg);border:1.5px solid var(--line);border-radius:16px;
+    padding:8px 8px 8px 22px;
+  }
+  .profile-search:focus-within{border-color:var(--green)}
+  .profile-search input{
+    flex:1;min-width:0;border:0;background:transparent;color:var(--ink);
+    font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:500;
+    outline:none;padding:10px 2px;min-height:48px;
+  }
+  .profile-search input::placeholder{color:var(--ink-soft)}
+  .profile-search .tld{
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:17px;
+    color:var(--green-deep);background:var(--green-pale);
+    border-radius:7px;padding:5px 10px;flex:none;
+  }
+  .profile-search .btn{flex:none;border-radius:11px;padding:13px 24px}
+  .profile-result{margin-top:22px}
+  .profile-state{color:var(--ink-soft);font-size:16px}
+  .profile-state .bad{color:#c0392b;font-weight:600}
+  .profile-view{border-top:1px solid var(--line);padding-top:28px}
+  .profile-view-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .profile-view-avatar{
+    flex:none;width:64px;height:64px;border-radius:16px;overflow:hidden;
+    background:var(--green);color:#eafff0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:26px;
+  }
+  .profile-view-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .profile-view-name{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;word-break:break-all}
+  .profile-view-name .tld{color:var(--green)}
+  .primary-badge{
+    display:inline-flex;align-items:center;gap:7px;margin-top:6px;
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--green-deep);background:var(--green-pale);border-radius:7px;padding:5px 10px;
+  }
+  .profile-cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:28px;align-items:start}
+  .profile-cols h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+  .profile-records{border-top:1px solid var(--line);margin-top:14px}
+  .profile-record{display:flex;justify-content:space-between;gap:20px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:15px}
+  .profile-record .k{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);padding-top:3px;flex:none}
+  .profile-record .v{font-family:"IBM Plex Mono",monospace;font-weight:500;text-align:right;word-break:break-all;min-width:0}
+  .profile-record .v.not-set{color:var(--ink-soft);font-weight:400}
+  .edit-note{color:var(--ink-soft);font-size:15.5px;margin:0}
+  .edit-form{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+  .edit-form:first-of-type{margin-top:14px}
+  .edit-form h4{margin:0 0 12px;font-size:16.5px}
+  .edit-form label{
+    display:block;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 7px;
+  }
+  .edit-form input[type="text"],.edit-form select,.edit-form textarea{
+    width:100%;background:var(--bg);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:11px;
+    font-family:"IBM Plex Mono",monospace;font-size:15px;
+    padding:12px 14px;min-height:48px;outline:none;
+  }
+  .edit-form textarea{resize:vertical;min-height:76px;line-height:1.45}
+  .edit-form input:focus,.edit-form select:focus,.edit-form textarea:focus{border-color:var(--green)}
+  .edit-form input[disabled],.edit-form select[disabled],.edit-form textarea[disabled]{opacity:.5;cursor:not-allowed}
+  .edit-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .btn-small{padding:12px 20px;min-height:46px;border-radius:11px}
+  .edit-hint{font-size:14px;color:var(--ink-soft);margin:10px 0 0}
+  .profile-tx-status{margin-top:22px;font-size:15px;color:var(--ink-soft)}
+  .profile-tx-status .ok{color:var(--green);font-weight:600}
+  .profile-tx-status .bad{color:#c0392b;font-weight:600}
+  @media (max-width:1020px){
+    .profile-tool-head,.profile-cols{grid-template-columns:1fr;gap:24px}
+  }
+  @media (max-width:640px){
+    .profile-tool{padding:28px 20px 32px}
+    .profile-search{flex-wrap:wrap;padding:12px 14px}
+    .profile-search input{flex:1 1 55%}
+    .profile-search .btn{flex:1 1 100%;margin-top:6px}
+    .profile-record{flex-direction:column;gap:3px}
+    .profile-record .v{text-align:left}
+    .edit-row .btn{flex:1 1 100%}
+  }
+
   /* faq */
   .faq-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:56px;align-items:start}
   details{border-top:1px solid var(--line)}
@@ -698,6 +785,23 @@
 
   <!-- PROFILE -->
   <section id="profile">
+    <div class="wrap">
+      <div class="profile-tool" id="profileTool">
+        <div class="profile-tool-head">
+          <h2>Your .montra <span class="accent">profile</span></h2>
+          <p>Enter a registered name to see its owner, expiry, address record, profile records, and primary-name status. If your connected wallet owns the name, you can edit its records here.</p>
+        </div>
+        <form class="profile-search" id="profileForm" autocomplete="off">
+          <label class="mono" for="profileNameInput" style="position:absolute;left:-9999px">Your .montra name</label>
+          <input id="profileNameInput" type="text" placeholder="yourname" maxlength="63" spellcheck="false" autocapitalize="none" />
+          <span class="tld">.montra</span>
+          <button class="btn btn-green" type="submit">View profile</button>
+        </form>
+        <div class="profile-result" id="profileResult" aria-live="polite">
+          <p class="profile-state">Enter your registered name above to view its profile. Connect the wallet that owns it to edit the address record, text records, and primary name.</p>
+        </div>
+      </div>
+    </div>
     <div class="wrap profile-grid">
       <div>
         <h2>One name.<br />Everything <span class="accent">attached.</span></h2>
@@ -845,6 +949,7 @@
   var REGISTRY = '0x76eb239c17ce136284Cfc46BfD532D8aCB23664a';
   var RESOLVER = '0x10b51653d56d822d98689bCb08f722aA2c92cB61';
   var REGISTRAR = '0x4B3FE86Eb05a20DB93760bc7041ccadF001F49Bb'; /* Registrar v2, tiered pricing */
+  var REVERSE_REGISTRAR = '0xf424869571fC6f5C43248DD26df65ECb13A4518A';
   var YEAR_SECONDS = 365 * 24 * 60 * 60;
   /* Function selectors, from src/*.sol signatures */
   var SEL = {
@@ -854,7 +959,13 @@
     owner: '0x02571be3',       /* Registry.owner(bytes32) */
     addr: '0x3b3b57de',        /* Resolver.addr(bytes32) */
     rentPrice: '0x83e7f6ff',   /* Registrar.rentPrice(string,uint256) */
-    register: '0xd393c871'     /* Registrar.register(string,address,uint256) */
+    register: '0xd393c871',    /* Registrar.register(string,address,uint256) */
+    text: '0x59d1d43c',        /* Resolver.text(bytes32,string) */
+    setAddr: '0xd5fa2b00',     /* Resolver.setAddr(bytes32,address) */
+    setText: '0x10f13a8c',     /* Resolver.setText(bytes32,string,string) */
+    primaryName: '0xeba951aa', /* ReverseRegistrar.primaryName(address) */
+    setName: '0xc47f0027',     /* ReverseRegistrar.setName(string) */
+    clearName: '0xe625175a'    /* ReverseRegistrar.clearName() */
   };
   var ZERO_ADDR = '0x0000000000000000000000000000000000000000';
 
@@ -867,6 +978,9 @@
   var walletList = document.getElementById('walletList');
   var walletNotice = document.getElementById('walletNotice');
   var walletNoticeText = document.getElementById('walletNoticeText');
+  var profileForm = document.getElementById('profileForm');
+  var profileNameInput = document.getElementById('profileNameInput');
+  var profileResult = document.getElementById('profileResult');
 
   var account = null;
   var walletChainId = null;
@@ -877,6 +991,20 @@
   var txPending = false;
   var txStatusHtml = '';
   var debounceTimer = null;
+  var TEXT_KEYS = [
+    {key: 'avatar', label: 'Avatar'},
+    {key: 'com.twitter', label: 'X (com.twitter)'},
+    {key: 'url', label: 'Website (url)'},
+    {key: 'description', label: 'Description'},
+    {key: 'email', label: 'Email'}
+  ];
+  var profile = null; /* {name,state,node,owner,resolved,expiry,texts,primary,error} */
+  var profileSeq = 0;
+  var profileTxPending = false;
+  var profileTxStatusHtml = '';
+  var profileAddrInput = '';
+  var profileTextKey = 'avatar';
+  var profileTextValue = '';
 
   /* ---------- theme ---------- */
   function syncThemeToggle(){
@@ -972,6 +1100,17 @@
     if(!hex || hex.length < 42) return ZERO_ADDR;
     return '0x' + hex.slice(-40);
   }
+  function decodeString(hex){
+    if(!hex || hex === '0x') return '';
+    var body = hex.slice(2);
+    if(body.length < 128) return '';
+    var offset = Number(BigInt('0x' + body.slice(0, 64))) * 2;
+    var len = Number(BigInt('0x' + body.slice(offset, offset + 64)));
+    var dataHex = body.slice(offset + 64, offset + 64 + len * 2);
+    var bytes = new Uint8Array(len);
+    for(var i = 0; i < len; i++) bytes[i] = parseInt(dataHex.slice(i * 2, i * 2 + 2), 16);
+    return new TextDecoder().decode(bytes);
+  }
 
   /* ---------- wallet (EIP-6963 multi-wallet) ---------- */
   var discoveredWallets = []; /* [{info:{name,icon,rdns}, provider}] */
@@ -1005,6 +1144,7 @@
       provider: provider
     });
     if(current && current.state === 'available') renderResult();
+    renderProfile();
   }
   window.addEventListener('eip6963:announceProvider', function(event){
     if(event && event.detail) addDiscoveredWallet(event.detail.info, event.detail.provider);
@@ -1070,12 +1210,14 @@
       account = accounts && accounts[0] ? accounts[0] : null;
       renderConnectBtn();
       if(current && current.state === 'available') renderResult();
+      renderProfile();
     });
     provider.on('chainChanged', function(chainHex){
       if(provider !== activeProvider) return;
       walletChainId = chainHex ? parseInt(chainHex, 16) : null;
       renderConnectBtn();
       if(current && current.state === 'available') renderResult();
+      renderProfile();
     });
   }
   function refreshWalletState(){
@@ -1088,6 +1230,7 @@
       walletChainId = res[1] ? parseInt(res[1], 16) : null;
       renderConnectBtn();
       if(current && current.state === 'available') renderResult();
+      renderProfile();
     });
   }
   function switchToElysium(){
@@ -1169,6 +1312,7 @@
         walletChainId = chainHex ? parseInt(chainHex, 16) : null;
         renderConnectBtn();
         if(current && current.state === 'available') renderResult();
+        renderProfile();
         if(account && walletChainId !== CHAIN_ID){
           showNotice('<b>Wrong network.</b> You are connected with ' + esc(activeWalletName) + ' as <span class="mono">' + esc(shortAddr(account)) + '</span>, but MNS lives on Elysium mainnet (chain 99901). Use the “Switch to Elysium” button to change networks.');
         }
@@ -1330,7 +1474,8 @@
         rows += '<div>Expires: ' + esc(new Date(current.expiry * 1000).toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'})) + '</div>';
       }
       extra = '<div class="result-details">' + rows + '</div>';
-      actions = '<div class="result-actions"><button class="mini-btn" type="button" id="copyName">Copy name</button></div>';
+      actions = '<div class="result-actions"><button class="mini-btn" type="button" id="copyName">Copy name</button>' +
+        '<button class="mini-btn" type="button" id="manageProfile">View / edit profile</button></div>';
     } else if(current.state === 'available'){
       note = '<span class="ok">Available.</span> ' + esc(name) + '.montra can be registered now.';
       var years = [1,2,3,5];
@@ -1394,6 +1539,12 @@
     }
     var retryBtn = document.getElementById('retryCheck');
     if(retryBtn) retryBtn.addEventListener('click', function(){ checkName(name); });
+    var manageBtn = document.getElementById('manageProfile');
+    if(manageBtn) manageBtn.addEventListener('click', function(){
+      profileNameInput.value = name;
+      loadProfile(name);
+      document.getElementById('profile').scrollIntoView({behavior:'smooth', block:'start'});
+    });
 
     var durBtnsEls = result.querySelectorAll('.duration-btn');
     for(var d = 0; d < durBtnsEls.length; d++){
@@ -1507,6 +1658,306 @@
         }
       });
   }
+
+  /* ---------- profile ---------- */
+  function isProfileOwner(){
+    return !!(profile && profile.state === 'loaded' && account && profile.owner &&
+      profile.owner.toLowerCase() === account.toLowerCase());
+  }
+  function canEditProfile(){
+    return isProfileOwner() && walletChainId === CHAIN_ID && !profileTxPending;
+  }
+  function primaryLabel(){
+    if(!profile || !profile.primary) return '';
+    return clean(profile.primary);
+  }
+  function isPrimary(){
+    return !!(profile && primaryLabel() && primaryLabel() === profile.name);
+  }
+  function loadProfile(raw, keepStatus){
+    var name = clean(raw || '');
+    var seq = ++profileSeq;
+    if(!keepStatus) profileTxStatusHtml = '';
+    var err = validate(name);
+    if(err){
+      profile = {name: name, state: 'invalid', error: err};
+      renderProfile();
+      return;
+    }
+    profile = {name: name, state: 'checking'};
+    renderProfile();
+    ethCall(REGISTRAR, SEL.nodeOf + encStringArg(name)).then(function(node){
+      if(seq !== profileSeq) return null;
+      var nodeHex = node.slice(2);
+      var calls = [
+        ethCall(REGISTRY, SEL.owner + nodeHex),
+        ethCall(RESOLVER, SEL.addr + nodeHex),
+        ethCall(REGISTRAR, SEL.expiryOf + nodeHex)
+      ];
+      TEXT_KEYS.forEach(function(item){
+        calls.push(ethCall(RESOLVER, SEL.text + nodeHex + pad64((64).toString(16)) + encString(item.key))
+          .catch(function(){ return null; }));
+      });
+      return Promise.all(calls).then(function(vals){
+        if(seq !== profileSeq) return null;
+        var owner = decodeAddress(vals[0]);
+        var texts = {};
+        TEXT_KEYS.forEach(function(item, i){
+          texts[item.key] = vals[3 + i] ? decodeString(vals[3 + i]) : '';
+        });
+        var loaded = {
+          name: name,
+          state: owner === ZERO_ADDR ? 'unregistered' : 'loaded',
+          node: nodeHex,
+          owner: owner,
+          resolved: decodeAddress(vals[1]),
+          expiry: vals[2] ? Number(BigInt(vals[2])) : 0,
+          texts: texts,
+          primary: ''
+        };
+        if(owner === ZERO_ADDR){
+          profile = loaded;
+          renderProfile();
+          return null;
+        }
+        return ethCall(REVERSE_REGISTRAR, SEL.primaryName + pad64(owner.slice(2).toLowerCase()))
+          .then(function(res){ loaded.primary = decodeString(res); })
+          .catch(function(){ loaded.primary = ''; })
+          .then(function(){
+            if(seq !== profileSeq) return;
+            profile = loaded;
+            profileAddrInput = (loaded.resolved && loaded.resolved !== ZERO_ADDR) ? loaded.resolved : '';
+            profileTextValue = loaded.texts[profileTextKey] || '';
+            renderProfile();
+          });
+      });
+    }).catch(function(e){
+      if(seq !== profileSeq) return;
+      profile = {name: name, state: 'error', error: e && e.message ? e.message : 'Network error'};
+      renderProfile();
+    });
+  }
+  function profileRecordRow(label, value){
+    var set = value !== null && value !== undefined && value !== '';
+    return '<div class="profile-record"><span class="k">' + esc(label) + '</span>' +
+      '<span class="v' + (set ? '' : ' not-set') + '">' + (set ? esc(value) : 'Not set') + '</span></div>';
+  }
+  function renderProfile(){
+    if(!profile) return;
+    var name = profile.name;
+    var status = profileTxStatusHtml
+      ? '<div class="profile-tx-status">' + profileTxStatusHtml + '</div>' : '';
+    if(profile.state === 'invalid'){
+      profileResult.innerHTML = '<p class="profile-state"><span class="bad">Not a valid name.</span> ' + esc(profile.error) + '</p>' + status;
+      return;
+    }
+    if(profile.state === 'checking'){
+      profileResult.innerHTML = '<p class="profile-state">Loading ' + esc(name) + '.montra profile from Elysium mainnet…</p>' + status;
+      return;
+    }
+    if(profile.state === 'error'){
+      profileResult.innerHTML = '<p class="profile-state"><span class="bad">Couldn\'t load this profile.</span> ' + esc(profile.error) +
+        ' <button class="mini-btn" type="button" id="profileRetry">Retry</button></p>' + status;
+      var retry = document.getElementById('profileRetry');
+      if(retry) retry.addEventListener('click', function(){ loadProfile(name); });
+      return;
+    }
+    if(profile.state === 'unregistered'){
+      profileResult.innerHTML = '<p class="profile-state"><span class="bad">Not registered.</span> ' +
+        esc(name) + '.montra has no owner yet — search for it above to register it first.</p>' + status;
+      return;
+    }
+
+    var owner = isProfileOwner();
+    var editable = canEditProfile();
+    var disabled = editable ? '' : ' disabled';
+    var expiryText = profile.expiry > 0
+      ? new Date(profile.expiry * 1000).toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'})
+      : '';
+    var primaryText = primaryLabel() ? primaryLabel() + '.montra' : '';
+    var avatar = profile.texts.avatar || '';
+    var avatarHtml = /^https:\/\//i.test(avatar)
+      ? '<img src="' + esc(avatar) + '" alt="" />'
+      : esc(name.charAt(0).toUpperCase() || '?');
+
+    var records =
+      profileRecordRow('Owner', profile.owner) +
+      profileRecordRow('Expires', expiryText) +
+      profileRecordRow('Address record',
+        (profile.resolved && profile.resolved !== ZERO_ADDR) ? profile.resolved : '') +
+      profileRecordRow('Primary name', primaryText);
+    TEXT_KEYS.forEach(function(item){
+      records += profileRecordRow(item.label, profile.texts[item.key] || '');
+    });
+
+    var editHtml;
+    if(owner){
+      var keyOptions = '';
+      TEXT_KEYS.forEach(function(item){
+        keyOptions += '<option value="' + esc(item.key) + '"' +
+          (profileTextKey === item.key ? ' selected' : '') + '>' + esc(item.label) + '</option>';
+      });
+      var networkNote = walletChainId !== CHAIN_ID
+        ? '<p class="edit-note">You own this name, but your wallet is on the wrong network. ' +
+          '<button class="mini-btn" type="button" id="profileConnect">Switch to Elysium</button></p>'
+        : '<p class="edit-note">Your connected wallet owns this name, so you can edit its records. Each change is a transaction on Elysium, paid in HYPE gas.</p>';
+      editHtml =
+        '<h3>Edit profile</h3>' + networkNote +
+        '<form class="edit-form" id="setAddrForm">' +
+          '<h4>Address record</h4>' +
+          '<label for="profileAddrInput">Resolves to</label>' +
+          '<input id="profileAddrInput" type="text" spellcheck="false" autocapitalize="none" placeholder="0x…" value="' + esc(profileAddrInput) + '"' + disabled + ' />' +
+          '<div class="edit-row"><button class="btn btn-green btn-small" type="submit"' + disabled + '>' +
+            (profileTxPending ? 'Waiting…' : 'Set address record') + '</button></div>' +
+          '<p class="edit-hint">Payments to ' + esc(name) + '.montra will resolve to this address.</p>' +
+        '</form>' +
+        '<form class="edit-form" id="setTextForm">' +
+          '<h4>Text record</h4>' +
+          '<label for="profileTextKey">Record</label>' +
+          '<select id="profileTextKey"' + disabled + '>' + keyOptions + '</select>' +
+          '<label for="profileTextValue" style="margin-top:14px">Value</label>' +
+          '<textarea id="profileTextValue" maxlength="1000" placeholder="Enter a value — leave empty to clear this record"' + disabled + '>' + esc(profileTextValue) + '</textarea>' +
+          '<div class="edit-row"><button class="btn btn-green btn-small" type="submit"' + disabled + '>' +
+            (profileTxPending ? 'Waiting…' : 'Set text record') + '</button></div>' +
+        '</form>' +
+        '<div class="edit-form">' +
+          '<h4>Primary name</h4>' +
+          '<p class="edit-note">' + (isPrimary()
+            ? esc(name) + '.montra is already your primary name.'
+            : 'Make ' + esc(name) + '.montra the name shown for your wallet address.') + '</p>' +
+          '<div class="edit-row">' +
+            '<button class="btn btn-green btn-small" type="button" id="setPrimaryBtn"' +
+              (editable && !isPrimary() ? '' : ' disabled') + '>Set as primary name</button>' +
+            '<button class="btn btn-small" type="button" id="clearPrimaryBtn"' +
+              (editable && primaryLabel() ? '' : ' disabled') + '>Clear primary name</button>' +
+          '</div>' +
+        '</div>';
+    } else if(!account){
+      editHtml = '<h3>Edit profile</h3>' +
+        '<p class="edit-note">Connect the wallet that owns ' + esc(name) + '.montra to edit its address record, text records, and primary name.</p>' +
+        '<div class="edit-row"><button class="btn btn-green btn-small" type="button" id="profileConnect">Connect wallet</button></div>';
+    } else {
+      editHtml = '<h3>Edit profile</h3>' +
+        '<p class="edit-note">Your connected wallet (<span class="mono">' + esc(shortAddr(account)) + '</span>) does not own this name, so its records can\'t be edited here. Only the owner can change them.</p>';
+    }
+
+    profileResult.innerHTML =
+      '<div class="profile-view">' +
+        '<div class="profile-view-top">' +
+          '<div class="profile-view-avatar">' + avatarHtml + '</div>' +
+          '<div><div class="profile-view-name">' + esc(name) + '<span class="tld">.montra</span></div>' +
+          (isPrimary() ? '<span class="primary-badge">Primary name</span>' : '') + '</div>' +
+        '</div>' +
+        '<div class="profile-cols">' +
+          '<div><h3>Records</h3><div class="profile-records">' + records + '</div></div>' +
+          '<div>' + editHtml + '</div>' +
+        '</div>' +
+        status +
+      '</div>';
+
+    var avatarImg = profileResult.querySelector('.profile-view-avatar img');
+    if(avatarImg) avatarImg.addEventListener('error', function(){
+      avatarImg.parentNode.textContent = name.charAt(0).toUpperCase() || '?';
+    });
+    var connect = document.getElementById('profileConnect');
+    if(connect) connect.addEventListener('click', connectWallet);
+    var addrInput = document.getElementById('profileAddrInput');
+    if(addrInput) addrInput.addEventListener('input', function(){ profileAddrInput = addrInput.value; });
+    var keySelect = document.getElementById('profileTextKey');
+    if(keySelect) keySelect.addEventListener('change', function(){
+      profileTextKey = keySelect.value;
+      profileTextValue = (profile && profile.texts[profileTextKey]) || '';
+      renderProfile();
+    });
+    var textValue = document.getElementById('profileTextValue');
+    if(textValue) textValue.addEventListener('input', function(){ profileTextValue = textValue.value; });
+    var addrForm = document.getElementById('setAddrForm');
+    if(addrForm) addrForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      sendProfileTx('setAddr');
+    });
+    var textForm = document.getElementById('setTextForm');
+    if(textForm) textForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      sendProfileTx('setText');
+    });
+    var setPrimaryBtn = document.getElementById('setPrimaryBtn');
+    if(setPrimaryBtn) setPrimaryBtn.addEventListener('click', function(){ sendProfileTx('setName'); });
+    var clearPrimaryBtn = document.getElementById('clearPrimaryBtn');
+    if(clearPrimaryBtn) clearPrimaryBtn.addEventListener('click', function(){ sendProfileTx('clearName'); });
+  }
+  function setProfileTxStatus(html){
+    profileTxStatusHtml = html;
+    renderProfile();
+  }
+  function sendProfileTx(kind){
+    if(!canEditProfile()) return;
+    var name = profile.name;
+    var to, data, label;
+    if(kind === 'setAddr'){
+      var address = profileAddrInput.trim();
+      if(!/^0x[0-9a-fA-F]{40}$/.test(address)){
+        setProfileTxStatus('<span class="bad">Enter a valid address</span> — 0x followed by 40 hex characters.');
+        return;
+      }
+      to = RESOLVER;
+      data = SEL.setAddr + profile.node + pad64(address.slice(2).toLowerCase());
+      label = 'Address record';
+    } else if(kind === 'setText'){
+      var key = profileTextKey;
+      var value = profileTextValue;
+      to = RESOLVER;
+      /* setText(bytes32,string,string): head = node, key offset, value offset */
+      data = SEL.setText + profile.node +
+        pad64((96).toString(16)) +
+        pad64((96 + encString(key).length / 2).toString(16)) +
+        encString(key) + encString(value);
+      label = 'Text record (' + key + ')';
+    } else if(kind === 'setName'){
+      to = REVERSE_REGISTRAR;
+      data = SEL.setName + encStringArg(name);
+      label = 'Primary name';
+    } else if(kind === 'clearName'){
+      to = REVERSE_REGISTRAR;
+      data = SEL.clearName;
+      label = 'Clear primary name';
+    } else {
+      return;
+    }
+
+    profileTxPending = true;
+    setProfileTxStatus('Confirm the ' + esc(label.toLowerCase()) + ' transaction in your wallet…');
+    activeProvider.request({
+      method: 'eth_sendTransaction',
+      params: [{from: account, to: to, data: data}]
+    }).then(function(hash){
+      setProfileTxStatus('Transaction sent — waiting for confirmation…<div class="tx-hash">' + esc(hash) + '</div>');
+      return waitForReceipt(hash, 40).then(function(receipt){
+        profileTxPending = false;
+        if(!receipt){
+          setProfileTxStatus('Still pending. Keep this transaction hash to check on it later:<div class="tx-hash">' + esc(hash) + '</div>');
+        } else if(receipt.status === '0x1'){
+          profileTxStatusHtml = '<span class="ok">' + esc(label) + ' updated.</span><div class="tx-hash">' + esc(hash) + '</div>';
+          loadProfile(name, true);
+        } else {
+          setProfileTxStatus('<span class="bad">Transaction failed onchain.</span> Nothing was changed (gas may still have been spent).<div class="tx-hash">' + esc(hash) + '</div>');
+        }
+      });
+    }).catch(function(err){
+      profileTxPending = false;
+      if(err && err.code === 4001){
+        setProfileTxStatus('<span class="bad">Transaction rejected</span> in your wallet. Nothing was sent.');
+      } else {
+        setProfileTxStatus('<span class="bad">' + esc(label) + ' failed.</span> ' +
+          esc(err && err.message ? err.message : 'Please try again.'));
+      }
+    });
+  }
+  profileForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    profileNameInput.value = clean(profileNameInput.value);
+    loadProfile(profileNameInput.value);
+  });
 
   /* ---------- wire up search ---------- */
   input.addEventListener('input', function(){
