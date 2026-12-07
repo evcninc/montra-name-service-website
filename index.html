@@ -1989,7 +1989,12 @@
           renderProfile();
           return null;
         }
-        return ethCall(REVERSE_REGISTRAR, SEL.primaryName + pad64(owner.slice(2).toLowerCase()))
+        var primaryData = SEL.primaryName + pad64(owner.slice(2).toLowerCase());
+        return ethCall(REVERSE_REGISTRAR, primaryData)
+          .catch(function(){
+            return new Promise(function(resolve){ setTimeout(resolve, 500); })
+              .then(function(){ return ethCall(REVERSE_REGISTRAR, primaryData); });
+          })
           .then(function(res){ loaded.primary = decodeString(res); })
           .catch(function(){ loaded.primary = ''; })
           .then(function(){
